@@ -1,0 +1,168 @@
+{% extends "expenses/base.html" %}
+{% block title %}Dashboard — RoomSplit{% endblock %}
+{% block content %}
+
+<!-- Stats Row -->
+<div class="row g-2 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="stat-card neutral">
+      <div class="stat-value">₹{{ total_expenses|floatformat:0 }}</div>
+      <div class="stat-label">Total Spent</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card neutral">
+      <div class="stat-value">₹{{ month_total|floatformat:0 }}</div>
+      <div class="stat-label">This Month</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--yellow)">{{ debts|length }}</div>
+      <div class="stat-label">Pending Debts</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--muted)">{{ roommates|length }}</div>
+      <div class="stat-label">Roommates</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Left: Balances & Debts -->
+  <div class="col-md-5">
+
+    <!-- Who owes whom -->
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-arrow-left-right me-2"></i>Who Owes Whom</span>
+        <a href="/settle/" class="btn btn-success btn-sm py-0 px-2" style="font-size:0.75rem">Settle Up</a>
+      </div>
+      <div class="card-body p-2">
+        {% if debts %}
+          {% for d in debts %}
+          <div class="debt-row">
+            <span class="persona">
+              <span class="persona-dot" style="background:{{ d.from.color }}"></span>
+              {{ d.from.name }}
+            </span>
+            <i class="bi bi-arrow-right text-muted" style="font-size:0.8rem"></i>
+            <span class="persona">
+              <span class="persona-dot" style="background:{{ d.to.color }}"></span>
+              {{ d.to.name }}
+            </span>
+            <span class="debt-amount">₹{{ d.amount|floatformat:2 }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state py-3">
+            <i class="bi bi-check-circle text-success"></i>
+            <div style="font-size:0.85rem">All settled up! 🎉</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Per person summary -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-people me-2"></i>Balances</div>
+      <div class="card-body p-0">
+        {% for s in roommate_summaries %}
+        <div class="d-flex align-items-center px-3 py-2" style="border-bottom: 1px solid var(--border);">
+          <span class="persona">
+            <span class="persona-dot" style="background:{{ s.roommate.color }}"></span>
+            {{ s.roommate.name }}
+          </span>
+          <span class="ms-auto amount" style="font-size:0.8rem; color:var(--muted)">paid ₹{{ s.total_paid|floatformat:0 }}</span>
+          <span class="ms-3 {% if s.net > 0 %}badge-owed{% elif s.net < 0 %}badge-owe{% else %}badge-neutral{% endif %}">
+            {% if s.net > 0 %}+{% endif %}₹{{ s.net|floatformat:0 }}
+          </span>
+        </div>
+        {% empty %}
+        <div class="empty-state"><a href="/roommates/">Add roommates first</a></div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Recent entries -->
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Expenses</span>
+        <a href="/history/" style="font-size:0.75rem; color:var(--muted); text-decoration:none">View all →</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_expenses %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr>
+              <th>Title</th><th>Paid by</th><th>Split</th><th class="text-end">₹</th>
+            </tr></thead>
+            <tbody>
+            {% for e in recent_expenses %}
+            <tr>
+              <td>
+                <div style="font-weight:500">{{ e.title }}</div>
+                <div style="font-size:0.7rem;color:var(--muted)">{{ e.date|date:"d M" }}</div>
+              </td>
+              <td>
+                <span class="persona">
+                  <span class="persona-dot" style="background:{{ e.paid_by.color }}"></span>
+                  {{ e.paid_by.name }}
+                </span>
+              </td>
+              <td style="font-size:0.75rem;color:var(--muted)">
+                {% for s in e.splits.all %}{{ s.roommate.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              </td>
+              <td class="text-end amount">{{ e.amount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-receipt"></i>
+          No expenses yet. <a href="/add/">Add one →</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if recent_borrows %}
+    <div class="card mt-3">
+      <div class="card-header"><i class="bi bi-arrow-left-right me-2"></i>Pending Borrows</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Who</th><th>From</th><th>Reason</th><th class="text-end">₹</th></tr></thead>
+            <tbody>
+            {% for b in recent_borrows %}
+            <tr>
+              <td><span class="persona"><span class="persona-dot" style="background:{{ b.borrower.color }}"></span>{{ b.borrower.name }}</span></td>
+              <td><span class="persona"><span class="persona-dot" style="background:{{ b.lender.color }}"></span>{{ b.lender.name }}</span></td>
+              <td style="font-size:0.8rem;color:var(--muted)">{{ b.reason|default:"—" }}</td>
+              <td class="text-end amount">{{ b.amount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick actions -->
+    <div class="d-flex gap-2 mt-3 flex-wrap">
+      <a href="/add/" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>Add Expense</a>
+      <a href="/borrow/" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left-right me-1"></i>Record Borrow</a>
+      <a href="/settle/" class="btn btn-outline-light btn-sm"><i class="bi bi-check2 me-1"></i>Settle Up</a>
+      <a href="/export/pdf/" class="btn btn-outline-light btn-sm"><i class="bi bi-download me-1"></i>Export PDF</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

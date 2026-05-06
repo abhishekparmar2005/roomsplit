@@ -1,0 +1,55 @@
+{% extends "expenses/base.html" %}
+{% block title %}Roommates — RoomSplit{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-6">
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="/" style="color:var(--muted);text-decoration:none"><i class="bi bi-arrow-left"></i></a>
+  <h5 class="mb-0 fw-bold">Manage Roommates</h5>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">Add Roommate</div>
+  <div class="card-body p-3">
+    <form method="post" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-7">
+        <label class="form-label">Name</label>
+        {{ form.name }}
+      </div>
+      <div class="col-3">
+        <label class="form-label">Color</label>
+        {{ form.color }}
+      </div>
+      <div class="col-2">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus"></i></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-people me-2"></i>Current Roommates</div>
+  <div class="card-body p-0">
+    {% for r in roommates %}
+    <div class="d-flex align-items-center px-3 py-2" style="border-bottom:1px solid var(--border)">
+      <span class="persona-dot me-2" style="background:{{ r.color }};width:12px;height:12px"></span>
+      <span style="font-weight:500">{{ r.name }}</span>
+      <span class="ms-auto me-3 amount" style="font-size:0.8rem;color:var(--muted)">
+        ₹{{ r.total_paid|floatformat:0 }} paid
+      </span>
+      <form method="post" action="/roommates/delete/{{ r.pk }}/" onsubmit="return confirm('Remove {{ r.name }}?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-light btn-sm py-0 px-2" style="color:var(--accent2)">
+          <i class="bi bi-x"></i>
+        </button>
+      </form>
+    </div>
+    {% empty %}
+    <div class="empty-state">No roommates yet. Add some above!</div>
+    {% endfor %}
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

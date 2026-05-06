@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RoomSplit{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #18181f;
+      --surface2: #22222c;
+      --border: #2e2e3a;
+      --accent: #7c6af7;
+      --accent2: #e63946;
+      --green: #2ec27e;
+      --yellow: #f6c90e;
+      --text: #e8e8f0;
+      --muted: #888898;
+      --font: 'Space Grotesk', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+    /* Navbar */
+    .navbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; }
+    .navbar-brand { font-weight: 700; font-size: 1.1rem; color: var(--accent) !important; letter-spacing: -0.5px; }
+    .navbar-brand span { color: var(--text); }
+    .nav-link { color: var(--muted) !important; font-size: 0.85rem; font-weight: 500; padding: 0.4rem 0.75rem !important; border-radius: 6px; transition: all 0.15s; }
+    .nav-link:hover, .nav-link.active { color: var(--text) !important; background: var(--surface2); }
+    .nav-link i { margin-right: 5px; }
+
+    /* Cards */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .card-header { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+
+    /* Stat cards */
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; font-family: var(--mono); letter-spacing: -1px; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    .stat-card.positive .stat-value { color: var(--green); }
+    .stat-card.negative .stat-value { color: var(--accent2); }
+    .stat-card.neutral .stat-value { color: var(--accent); }
+
+    /* Buttons */
+    .btn-primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .btn-primary:hover { background: #6b5ce7; border-color: #6b5ce7; }
+    .btn-danger { background: var(--accent2); border-color: var(--accent2); }
+    .btn-outline-light { border-color: var(--border); color: var(--muted); }
+    .btn-outline-light:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .btn-success { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+
+    /* FAB */
+    .fab { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: white; border: none; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 24px rgba(124,106,247,0.4); transition: all 0.2s; }
+    .fab:hover { transform: scale(1.08); background: #6b5ce7; color: white; }
+
+    /* Tables */
+    .table { color: var(--text); }
+    .table th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; border-color: var(--border); padding: 0.6rem 0.75rem; }
+    .table td { border-color: var(--border); padding: 0.7rem 0.75rem; vertical-align: middle; font-size: 0.9rem; }
+    .table-hover tbody tr:hover { background: var(--surface2); }
+
+    /* Forms */
+    .form-control, .form-select { background: var(--surface2); border-color: var(--border); color: var(--text); border-radius: 8px; }
+    .form-control:focus, .form-select:focus { background: var(--surface2); border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 3px rgba(124,106,247,0.15); }
+    .form-control::placeholder { color: var(--muted); }
+    .form-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+
+    /* Badges */
+    .badge-owe { background: rgba(230,57,70,0.15); color: var(--accent2); border: 1px solid rgba(230,57,70,0.3); border-radius: 6px; padding: 3px 8px; font-size: 0.75rem; font-weight: 600; }
+    .badge-owed { background: rgba(46,194,126,0.15); color: var(--green); border: 1px solid rgba(46,194,126,0.3); border-radius: 6px; padding: 3px 8px; font-size: 0.75rem; font-weight: 600; }
+    .badge-neutral { background: rgba(124,106,247,0.15); color: var(--accent); border: 1px solid rgba(124,106,247,0.3); border-radius: 6px; padding: 3px 8px; font-size: 0.75rem; font-weight: 600; }
+
+    /* Debt arrows */
+    .debt-row { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .debt-amount { font-family: var(--mono); font-weight: 700; color: var(--accent2); font-size: 1rem; margin-left: auto; }
+
+    /* Alerts */
+    .alert { border-radius: 10px; font-size: 0.9rem; }
+    .alert-success { background: rgba(46,194,126,0.1); border-color: rgba(46,194,126,0.3); color: var(--green); }
+    .alert-danger { background: rgba(230,57,70,0.1); border-color: rgba(230,57,70,0.3); color: var(--accent2); }
+    .alert-info { background: rgba(124,106,247,0.1); border-color: rgba(124,106,247,0.3); color: var(--accent); }
+
+    /* Amount font */
+    .amount { font-family: var(--mono); font-weight: 500; }
+
+    /* Persona pill */
+    .persona { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 0.85rem; }
+    .persona-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Mobile nav */
+    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 0.5rem; z-index: 1000; }
+    .mobile-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; color: var(--muted); font-size: 0.65rem; text-decoration: none; padding: 0.4rem; border-radius: 8px; }
+    .mobile-nav a i { font-size: 1.2rem; margin-bottom: 2px; }
+    .mobile-nav a.active { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      .mobile-nav { display: flex; }
+      body { padding-bottom: 70px; }
+      .fab { bottom: 5rem; }
+      .desktop-nav { display: none !important; }
+    }
+    
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">Room<span>Split</span></a>
+      <div class="desktop-nav d-flex gap-1 ms-auto">
+        <a href="/" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="bi bi-house"></i>Home</a>
+        <a href="/add/" class="nav-link {% if request.resolver_match.url_name == 'add_expense' %}active{% endif %}"><i class="bi bi-plus-circle"></i>Add</a>
+        <a href="/history/" class="nav-link {% if request.resolver_match.url_name == 'expense_history' %}active{% endif %}"><i class="bi bi-clock-history"></i>History</a>
+        <a href="/borrow/" class="nav-link {% if request.resolver_match.url_name == 'add_borrow' %}active{% endif %}"><i class="bi bi-arrow-left-right"></i>Borrow</a>
+        <a href="/monthly/" class="nav-link {% if request.resolver_match.url_name == 'monthly_summary' %}active{% endif %}"><i class="bi bi-calendar3"></i>Monthly</a>
+        <a href="/roommates/" class="nav-link {% if request.resolver_match.url_name == 'manage_roommates' %}active{% endif %}"><i class="bi bi-people"></i>People</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid py-3 px-3" style="max-width: 900px;">
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show mb-3" role="alert">
+      {{ msg }} <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav">
+    <a href="/" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="bi bi-house-fill"></i>Home</a>
+    <a href="/add/" class="{% if request.resolver_match.url_name == 'add_expense' %}active{% endif %}"><i class="bi bi-plus-circle-fill"></i>Add</a>
+    <a href="/history/" class="{% if request.resolver_match.url_name == 'expense_history' %}active{% endif %}"><i class="bi bi-clock-history"></i>History</a>
+    <a href="/borrow/" class="{% if request.resolver_match.url_name == 'add_borrow' %}active{% endif %}"><i class="bi bi-arrow-left-right"></i>Borrow</a>
+    <a href="/monthly/" class="{% if request.resolver_match.url_name == 'monthly_summary' %}active{% endif %}"><i class="bi bi-calendar3"></i>Monthly</a>
+  </nav>
+
+  <a href="/add/" class="fab" title="Add Expense"><i class="bi bi-plus"></i></a>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

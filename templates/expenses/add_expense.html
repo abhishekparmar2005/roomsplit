@@ -1,0 +1,136 @@
+{% extends "expenses/base.html" %}
+{% block title %}{% if edit %}Edit{% else %}Add{% endif %} Expense — RoomSplit{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+<div class="col-md-7 col-lg-6">
+
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="/" style="color:var(--muted);text-decoration:none"><i class="bi bi-arrow-left"></i></a>
+  <h5 class="mb-0 fw-bold">{% if edit %}Edit Expense{% else %}Quick Add{% endif %}</h5>
+</div>
+
+<div class="card">
+  <div class="card-body p-3">
+    <form method="post">
+      {% csrf_token %}
+      
+      <div class="mb-3">
+        <label class="form-label">Title *</label>
+        {{ form.title }}
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label">Amount (₹) *</label>
+          {{ form.amount }}
+        </div>
+        <div class="col-6">
+          <label class="form-label">Date *</label>
+          {{ form.date }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Paid By *</label>
+        {{ form.paid_by }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Split Type *</label>
+        {{ form.split_type }}
+      </div>
+
+      <!-- Dynamic split selection -->
+      <div class="mb-3" id="split-selector">
+        <label class="form-label">Split Between *</label>
+        <div class="d-flex flex-wrap gap-2" id="roommate-checkboxes">
+          {% for r in roommates %}
+          <label class="d-flex align-items-center gap-2 p-2 rounded" 
+                 style="border: 1px solid var(--border); cursor:pointer; background:var(--surface2); min-width:100px;"
+                 id="label-{{ r.id }}">
+            <input type="checkbox" name="split_with" value="{{ r.id }}" 
+                   class="form-check-input m-0"
+                   {% if edit and r.id in current_split_ids %}checked{% endif %}>
+            <span class="persona-dot" style="background:{{ r.color }}"></span>
+            <span style="font-size:0.85rem;font-weight:500">{{ r.name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <div id="split-preview" class="mt-2" style="font-size:0.8rem;color:var(--muted)"></div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Notes (optional)</label>
+        {{ form.notes }}
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">
+          <i class="bi bi-check2 me-1"></i>{% if edit %}Update{% else %}Save Expense{% endif %}
+        </button>
+        <a href="{% if edit %}/history/{% else %}/{% endif %}" class="btn btn-outline-light">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if not roommates %}
+<div class="alert alert-info mt-3">
+  <i class="bi bi-info-circle me-2"></i>No roommates found. <a href="/roommates/" class="alert-link">Add roommates first</a>.
+</div>
+{% endif %}
+
+</div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const splitType = document.getElementById('id_split_type');
+const checkboxes = document.querySelectorAll('input[name="split_with"]');
+const amountInput = document.getElementById('id_amount');
+const preview = document.getElementById('split-preview');
+const allRoommates = Array.from(checkboxes).map(c => ({id: c.value, name: c.closest('label').querySelector('span:last-child').textContent.trim()}));
+
+function updateSplitUI() {
+  const type = splitType.value;
+  const n = allRoommates.length;
+
+  if (type === 'one') {
+    checkboxes.forEach(c => { c.checked = false; c.disabled = true; });
+    // Check only paid_by
+    const paidBy = document.getElementById('id_paid_by').value;
+    checkboxes.forEach(c => { if (c.value === paidBy) { c.checked = true; } });
+  } else if (type === 'all') {
+    checkboxes.forEach(c => { c.checked = true; c.disabled = false; });
+  } else if (type === 'two') {
+    checkboxes.forEach((c, i) => { c.checked = i < 2; c.disabled = false; });
+  } else {
+    checkboxes.forEach(c => { c.disabled = false; });
+  }
+  updatePreview();
+}
+
+function updatePreview() {
+  const checked = Array.from(checkboxes).filter(c => c.checked);
+  const amount = parseFloat(amountInput.value) || 0;
+  if (checked.length > 0 && amount > 0) {
+    const share = (amount / checked.length).toFixed(2);
+    preview.textContent = `₹${share} each (${checked.length} people)`;
+  } else {
+    preview.textContent = '';
+  }
+}
+
+splitType.addEventListener('change', updateSplitUI);
+checkboxes.forEach(c => c.addEventListener('change', updatePreview));
+amountInput.addEventListener('input', updatePreview);
+document.getElementById('id_paid_by').addEventListener('change', () => {
+  if (splitType.value === 'one') updateSplitUI();
+});
+
+// Init
+updateSplitUI();
+</script>
+{% endblock %}

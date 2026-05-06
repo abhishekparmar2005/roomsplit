@@ -1,0 +1,83 @@
+{% extends "expenses/base.html" %}
+{% block title %}Expense History — RoomSplit{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="/" style="color:var(--muted);text-decoration:none"><i class="bi bi-arrow-left"></i></a>
+  <h5 class="mb-0 fw-bold">Expense History</h5>
+  <a href="/add/" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus me-1"></i>Add</a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body p-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3 col-6">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" class="form-control" placeholder="Title, notes..." value="{{ query }}">
+      </div>
+      <div class="col-md-2 col-6">
+        <label class="form-label">From</label>
+        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+      </div>
+      <div class="col-md-2 col-6">
+        <label class="form-label">To</label>
+        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+      </div>
+      <div class="col-md-2 col-6">
+        <label class="form-label">Paid by</label>
+        <select name="paid_by" class="form-select">
+          <option value="">All</option>
+          {% for r in roommates %}<option value="{{ r.id }}" {% if paid_by == r.id|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">Filter</button>
+        <a href="/history/" class="btn btn-outline-light btn-sm flex-fill">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if expenses %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Date</th><th>Title</th><th>Paid By</th><th>Split</th><th class="text-end">Amount</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td style="font-size:0.8rem;white-space:nowrap">{{ e.date|date:"d M Y" }}</td>
+          <td>
+            <div style="font-weight:500">{{ e.title }}</div>
+            {% if e.notes %}<div style="font-size:0.7rem;color:var(--muted)">{{ e.notes|truncatechars:40 }}</div>{% endif %}
+          </td>
+          <td><span class="persona"><span class="persona-dot" style="background:{{ e.paid_by.color }}"></span>{{ e.paid_by.name }}</span></td>
+          <td style="font-size:0.75rem;color:var(--muted)">
+            {% for s in e.splits.all %}{{ s.roommate.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </td>
+          <td class="text-end amount fw-bold">₹{{ e.amount|floatformat:2 }}</td>
+          <td class="text-end" style="white-space:nowrap">
+            <a href="/edit/{{ e.pk }}/" class="btn btn-outline-light btn-sm py-0 px-2" style="font-size:0.75rem"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="/delete/{{ e.pk }}/" class="d-inline" onsubmit="return confirm('Delete this expense?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-light btn-sm py-0 px-2" style="font-size:0.75rem;color:var(--accent2)"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-search"></i>
+      No expenses found. {% if not query %}<a href="/add/">Add one →</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
